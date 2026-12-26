@@ -39,8 +39,6 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run pipeline
-        env:
-          ECI_FORM20_URL: ${{ vars.ECI_FORM20_URL }}
         run: python backend/run_pipeline.py
 
       - name: Commit updated data
