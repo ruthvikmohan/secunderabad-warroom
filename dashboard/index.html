@@ -40,6 +40,7 @@
     main { width: min(1380px, calc(100% - 36px)); margin: 24px auto 56px; }
     .status { margin: 0 0 14px; min-height: 20px; color: var(--muted); font-size: 13px; }
     .status.error { color: #ff9ba7; }
+    .status.warning { color: #eabf68; }
     .grid { display: grid; gap: 16px; }
     .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-bottom: 16px; }
     .card, .panel {
@@ -176,7 +177,7 @@
       yaxis: {gridcolor: "#173047", zerolinecolor: "#173047"},
       legend: {orientation: "h", y: -0.25}
     };
-    let summary, boothRows = [], map, markerLayer;
+    let summary, boothDocument, boothRows = [], map, markerLayer;
 
     function escapeHtml(value) {
       return String(value ?? "").replace(/[&<>"']/g, char =>
@@ -269,6 +270,10 @@
     }
     function renderMap(rows) {
       markerLayer.clearLayers();
+      if (!boothRows.length) {
+        document.getElementById("map-note").textContent = boothDocument.status_message;
+        return;
+      }
       const coords = rows.filter(row => Number.isFinite(Number(row.lat)) && Number.isFinite(Number(row.lon)));
       document.getElementById("map-note").textContent =
         `${formatNumber(coords.length)} filtered booth records are placed at approximate assembly-segment representative points, not actual polling-station coordinates. Booths within a segment share a map point.`;
@@ -297,7 +302,10 @@
       renderMarginChart(rows);
     }
     function populateFilters() {
-      const pcs = [...new Set(boothRows.map(row => row.constituency).filter(Boolean))].sort();
+      const pcs = [...new Set(
+        (boothRows.length ? boothRows.map(row => row.constituency) :
+          (summary.constituencies || []).map(row => row.constituency)).filter(Boolean)
+      )].sort();
       const pcSelect = document.getElementById("constituency");
       pcSelect.innerHTML = `<option value="">All Telangana</option>` + pcs.map(pc =>
         `<option value="${escapeHtml(pc)}">${escapeHtml(pc)}</option>`
@@ -322,15 +330,20 @@
       if (!boothsResponse.ok || !summaryResponse.ok) {
         throw new Error(`JSON request failed (${boothsResponse.status}/${summaryResponse.status})`);
       }
-      const [boothDocument, summaryDocument] = await Promise.all([boothsResponse.json(), summaryResponse.json()]);
+      const [boothDocumentJson, summaryDocument] = await Promise.all([boothsResponse.json(), summaryResponse.json()]);
       summary = summaryDocument;
+      boothDocument = boothDocumentJson;
       boothRows = boothDocument.booths || [];
-      if (!boothRows.length || !summary.constituencies?.length) throw new Error("The statewide JSON datasets are empty");
+      if (!summary.constituencies?.length) throw new Error("The statewide summary dataset is empty");
+      if (!boothRows.length) {
+        document.getElementById("table-empty").textContent = boothDocument.status_message;
+      }
       populateFilters();
       initMap();
       render();
-      document.getElementById("status").textContent =
-        `${formatNumber(boothRows.length)} Form-20 booth records and ${summary.constituencies.length} constituency summaries loaded`;
+      const status = document.getElementById("status");
+      status.textContent = `${summary.constituencies.length} constituency summaries loaded. ${boothDocument.status_message}`;
+      if (!boothDocument.booth_data_available) status.classList.add("warning");
     }
     loadData().catch(error => {
       const status = document.getElementById("status");

@@ -31,6 +31,14 @@ for index, party in enumerate(("INC", "BJP", "BRS", "AIMIM"), start=1):
 cards[5].metric("Booths", booth_document["booth_count"])
 
 booths = pd.DataFrame(booth_document["booths"])
+if booths.empty:
+    st.warning(booth_document["status_message"])
+    st.subheader("Constituency summary")
+    st.dataframe(pd.DataFrame(summary["constituencies"]), use_container_width=True, hide_index=True)
+    st.subheader("Statewide vote share")
+    st.bar_chart(pd.Series(summary["statewide_vote_share_percent"]))
+    st.stop()
+
 constituencies = sorted(booths["constituency"].dropna().unique())
 selected_pc = st.selectbox("Parliamentary constituency", ["All Telangana", *constituencies])
 pc_booths = booths if selected_pc == "All Telangana" else booths[booths["constituency"] == selected_pc]

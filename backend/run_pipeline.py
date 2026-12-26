@@ -284,19 +284,24 @@ def _load_centroids(segments: Iterable[str]) -> dict[str, dict[str, float]]:
     return centroids
 
 
-def _load_existing_booths(source_list: list[Form20Source]) -> list[dict[str, object]] | None:
-    if not BOOTH_OUTPUT.is_file() or not MANIFEST_PATH.is_file():
+def _load_existing_booths(
+    source_list: list[Form20Source] | None,
+) -> list[dict[str, object]] | None:
+    if not BOOTH_OUTPUT.is_file():
         return None
     try:
-        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-        existing_sources = manifest.get("sources", [])
-        current_sources = sorted((source.constituency, source.url) for source in source_list)
-        stored_sources = sorted(
-            (source.get("constituency", ""), source.get("url", ""))
-            for source in existing_sources
-        )
-        if stored_sources != current_sources:
-            return None
+        if source_list is not None:
+            if not MANIFEST_PATH.is_file():
+                return None
+            manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+            existing_sources = manifest.get("sources", [])
+            current_sources = sorted((source.constituency, source.url) for source in source_list)
+            stored_sources = sorted(
+                (source.get("constituency", ""), source.get("url", ""))
+                for source in existing_sources
+            )
+            if stored_sources != current_sources:
+                return None
         data = json.loads(BOOTH_OUTPUT.read_text(encoding="utf-8"))
         booths = data.get("booths", [])
         return booths if booths else None
@@ -422,12 +427,19 @@ def _build_summary(
 def run() -> tuple[Path, Path]:
     """Build the two JSON datasets required by GitHub Pages."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    sources = fetch_form20_source_list()
+    source_error = None
+    try:
+        sources = fetch_form20_source_list()
+    except requests.RequestException as exc:
+        sources = None
+        source_error = f"CEO Telangana Form-20 index is unavailable: {exc}"
+        print(f"WARNING: {source_error}")
+
     booths = _load_existing_booths(sources)
     candidate_results, candidate_parties = _read_2024_candidates()
     segments_by_pc, segments_by_pc_no = _read_assembly_segments()
 
-    if booths is None:
+    if sources is not None and booths is None:
         downloaded = fetch_form20_pdfs()
         booths = []
         for source, pdf_path in downloaded:
@@ -443,6 +455,8 @@ def run() -> tuple[Path, Path]:
                     candidate_parties=candidate_parties[source.constituency],
                 )
             )
+    elif booths is None:
+        booths = []
 
     centroids = _load_centroids(
         str(row["assembly_segment"]) for row in booths if row.get("assembly_segment")
@@ -467,11 +481,24 @@ def run() -> tuple[Path, Path]:
         for segment in segments:
             segment_to_pc[segment["name"]] = pc_no
 
+    booth_data_available = bool(booths)
+    status_message = (
+        f"{len(booths):,} booth rows loaded from CEO Telangana Form-20 PDFs."
+        if sources is not None
+        else (
+            f"CEO Telangana Form-20 data could not be refreshed. Showing "
+            f"{len(booths):,} previously cached booth rows."
+            if booth_data_available
+            else "Booth-level Form-20 data is temporarily unavailable because the official CEO Telangana source is timing out. Constituency results and turnout are current; booth results have not been fabricated."
+        )
+    )
     booth_document = {
         "state": "Telangana",
         "election": "Lok Sabha General Election",
         "election_year": 2024,
         "booth_count": len(booths),
+        "booth_data_available": booth_data_available,
+        "status_message": status_message,
         "location_note": (
             "Form-20 does not contain booth coordinates. Map locations are approximate "
             "OpenStreetMap-geocoded assembly-segment representative points; booths in "
@@ -482,19 +509,20 @@ def run() -> tuple[Path, Path]:
     }
     BOOTH_OUTPUT.write_text(json.dumps(booth_document, ensure_ascii=False), encoding="utf-8")
     SUMMARY_OUTPUT.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-    MANIFEST_PATH.write_text(
-        json.dumps(
-            {
-                "sources": [
-                    {"constituency": source.constituency, "url": source.url}
-                    for source in sources
-                ],
-                "constituency_to_segment_crosswalk_count": len(segment_to_pc),
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+    if sources is not None:
+        MANIFEST_PATH.write_text(
+            json.dumps(
+                {
+                    "sources": [
+                        {"constituency": source.constituency, "url": source.url}
+                        for source in sources
+                    ],
+                    "constituency_to_segment_crosswalk_count": len(segment_to_pc),
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
     print(
         f"Wrote {len(booths)} Form-20 booth rows across 17 parliamentary "
         f"constituencies to {BOOTH_OUTPUT} and {SUMMARY_OUTPUT}"
