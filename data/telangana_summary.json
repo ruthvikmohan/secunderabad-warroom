@@ -1,0 +1,613 @@
+{
+  "state": "Telangana",
+  "election_year": 2024,
+  "updated_at": "2026-12-26T14:58:01.976904+00:00",
+  "constituency_count": 17,
+  "seats_won": {
+    "INC": 8,
+    "BJP": 8,
+    "BRS": 0,
+    "AIMIM": 1
+  },
+  "statewide_vote_share_percent": {
+    "INC": 40.098,
+    "BJP": 35.186,
+    "BRS": 16.617,
+    "AIMIM": 3.008,
+    "OTHERS": 5.09
+  },
+  "statewide_vote_share_2019_percent": {
+    "INC": 29.484,
+    "BJP": 19.451,
+    "BRS": 41.286,
+    "AIMIM": 2.776,
+    "OTHERS": 7.004
+  },
+  "statewide_swing_vs_2019_pp": {
+    "INC": 10.614,
+    "BJP": 15.735,
+    "BRS": -24.669,
+    "AIMIM": 0.232,
+    "OTHERS": -1.914
+  },
+  "party_votes": {
+    "INC": 8824961,
+    "BJP": 7743947,
+    "BRS": 3657237,
+    "AIMIM": 661981,
+    "OTHERS": 1120247
+  },
+  "constituencies": [
+    {
+      "pc_no": 1,
+      "constituency": "Adilabad",
+      "winner": "GODAM NAGESH",
+      "winner_party": "BJP",
+      "winner_party_name": "Bharatiya Janata Party",
+      "winning_margin": 90652,
+      "votes_by_party": {
+        "INC": 477516,
+        "BJP": 568168,
+        "BRS": 137300,
+        "AIMIM": 0,
+        "OTHERS": 52613
+      },
+      "vote_share_percent": {
+        "INC": 38.647,
+        "BJP": 45.983,
+        "BRS": 11.112,
+        "AIMIM": 0.0,
+        "OTHERS": 4.258
+      },
+      "swing_vs_2019_pp": {
+        "INC": 9.106,
+        "BJP": 10.507,
+        "BRS": -18.859,
+        "AIMIM": 0.0,
+        "OTHERS": -0.753
+      },
+      "turnout_percent": 74.9,
+      "electors": 1650175,
+      "votes_polled": 1235597,
+      "turnout_2019_percent": 77.9
+    },
+    {
+      "pc_no": 2,
+      "constituency": "Peddapalle",
+      "winner": "VAMSI KRISHNA GADDAM",
+      "winner_party": "INC",
+      "winner_party_name": "Indian National Congress",
+      "winning_margin": 131364,
+      "votes_by_party": {
+        "INC": 475587,
+        "BJP": 344223,
+        "BRS": 193356,
+        "AIMIM": 0,
+        "OTHERS": 82129
+      },
+      "vote_share_percent": {
+        "INC": 43.421,
+        "BJP": 31.427,
+        "BRS": 17.653,
+        "AIMIM": 0.0,
+        "OTHERS": 7.498
+      },
+      "swing_vs_2019_pp": {
+        "INC": 7.738,
+        "BJP": 21.88,
+        "BRS": -27.842,
+        "AIMIM": 0.0,
+        "OTHERS": -1.778
+      },
+      "turnout_percent": 68.6,
+      "electors": 1596430,
+      "votes_polled": 1095295,
+      "turnout_2019_percent": 71.5
+    },
+    {
+      "pc_no": 3,
+      "constituency": "Karimnagar",
+      "winner": "BANDI SANJAY KUMAR",
+      "winner_party": "BJP",
+      "winner_party_name": "Bharatiya Janata Party",
+      "winning_margin": 225209,
+      "votes_by_party": {
+        "INC": 359907,
+        "BJP": 585116,
+        "BRS": 282163,
+        "AIMIM": 0,
+        "OTHERS": 85666
+      },
+      "vote_share_percent": {
+        "INC": 27.414,
+        "BJP": 44.568,
+        "BRS": 21.492,
+        "AIMIM": 0.0,
+        "OTHERS": 6.525
+      },
+      "swing_vs_2019_pp": {
+        "INC": 11.795,
+        "BJP": 1.153,
+        "BRS": -14.124,
+        "AIMIM": 0.0,
+        "OTHERS": 1.176
+      },
+      "turnout_percent": 73.1,
+      "electors": 1797150,
+      "votes_polled": 1312852,
+      "turnout_2019_percent": 74.8
+    },
+    {
+      "pc_no": 4,
+      "constituency": "Nizamabad",
+      "winner": "ARVIND DHARMAPURI",
+      "winner_party": "BJP",
+      "winner_party_name": "Bharatiya Janata Party",
+      "winning_margin": 109241,
+      "votes_by_party": {
+        "INC": 483077,
+        "BJP": 592318,
+        "BRS": 102406,
+        "AIMIM": 0,
+        "OTHERS": 55780
+      },
+      "vote_share_percent": {
+        "INC": 39.161,
+        "BJP": 48.016,
+        "BRS": 8.302,
+        "AIMIM": 0.0,
+        "OTHERS": 4.522
+      },
+      "swing_vs_2019_pp": {
+        "INC": 32.646,
+        "BJP": 2.796,
+        "BRS": -30.249,
+        "AIMIM": 0.0,
+        "OTHERS": -5.192
+      },
+      "turnout_percent": 72.4,
+      "electors": 1704867,
+      "votes_polled": 1233581,
+      "turnout_2019_percent": 73.7
+    },
+    {
+      "pc_no": 5,
+      "constituency": "Zahirabad",
+      "winner": "SURESH KUMAR SHETKAR",
+      "winner_party": "INC",
+      "winner_party_name": "Indian National Congress",
+      "winning_margin": 46188,
+      "votes_by_party": {
+        "INC": 528418,
+        "BJP": 482230,
+        "BRS": 172078,
+        "AIMIM": 0,
+        "OTHERS": 53867
+      },
+      "vote_share_percent": {
+        "INC": 42.732,
+        "BJP": 38.997,
+        "BRS": 13.915,
+        "AIMIM": 0.0,
+        "OTHERS": 4.356
+      },
+      "swing_vs_2019_pp": {
+        "INC": 1.749,
+        "BJP": 25.693,
+        "BRS": -27.665,
+        "AIMIM": 0.0,
+        "OTHERS": 0.223
+      },
+      "turnout_percent": 75.3,
+      "electors": 1641410,
+      "votes_polled": 1236593,
+      "turnout_2019_percent": 74.8
+    },
+    {
+      "pc_no": 6,
+      "constituency": "Medak",
+      "winner": "MADHAVANENI RAGHUNANDAN RAO",
+      "winner_party": "BJP",
+      "winner_party_name": "Bharatiya Janata Party",
+      "winning_margin": 39139,
+      "votes_by_party": {
+        "INC": 432078,
+        "BJP": 471217,
+        "BRS": 396790,
+        "AIMIM": 0,
+        "OTHERS": 86154
+      },
+      "vote_share_percent": {
+        "INC": 31.169,
+        "BJP": 33.992,
+        "BRS": 28.623,
+        "AIMIM": 0.0,
+        "OTHERS": 6.215
+      },
+      "swing_vs_2019_pp": {
+        "INC": 6.859,
+        "BJP": 16.468,
+        "BRS": -23.197,
+        "AIMIM": 0.0,
+        "OTHERS": -0.13
+      },
+      "turnout_percent": 75.8,
+      "electors": 1828210,
+      "votes_polled": 1386239,
+      "turnout_2019_percent": 77.0
+    },
+    {
+      "pc_no": 7,
+      "constituency": "Malkajgiri",
+      "winner": "EATALA RAJENDER",
+      "winner_party": "BJP",
+      "winner_party_name": "Bharatiya Janata Party",
+      "winning_margin": 391475,
+      "votes_by_party": {
+        "INC": 599567,
+        "BJP": 991042,
+        "BRS": 300486,
+        "AIMIM": 0,
+        "OTHERS": 42748
+      },
+      "vote_share_percent": {
+        "INC": 31.004,
+        "BJP": 51.247,
+        "BRS": 15.538,
+        "AIMIM": 0.0,
+        "OTHERS": 2.211
+      },
+      "swing_vs_2019_pp": {
+        "INC": -7.622,
+        "BJP": 31.78,
+        "BRS": -22.389,
+        "AIMIM": 0.0,
+        "OTHERS": -1.769
+      },
+      "turnout_percent": 51.2,
+      "electors": 3779596,
+      "votes_polled": 1933843,
+      "turnout_2019_percent": 53.4
+    },
+    {
+      "pc_no": 8,
+      "constituency": "Secunderabad",
+      "winner": "G. KISHAN REDDY",
+      "winner_party": "BJP",
+      "winner_party_name": "Bharatiya Janata Party",
+      "winning_margin": 49944,
+      "votes_by_party": {
+        "INC": 423068,
+        "BJP": 473012,
+        "BRS": 129586,
+        "AIMIM": 0,
+        "OTHERS": 21993
+      },
+      "vote_share_percent": {
+        "INC": 40.382,
+        "BJP": 45.149,
+        "BRS": 12.369,
+        "AIMIM": 0.0,
+        "OTHERS": 2.099
+      },
+      "swing_vs_2019_pp": {
+        "INC": 21.452,
+        "BJP": 3.101,
+        "BRS": -22.891,
+        "AIMIM": 0.0,
+        "OTHERS": -1.664
+      },
+      "turnout_percent": 49.4,
+      "electors": 2120401,
+      "votes_polled": 1047659,
+      "turnout_2019_percent": 48.9
+    },
+    {
+      "pc_no": 9,
+      "constituency": "Hyderabad",
+      "winner": "ASADUDDIN OWAISI",
+      "winner_party": "AIMIM",
+      "winner_party_name": "All India Majlis-E-Ittehadul Muslimeen",
+      "winning_margin": 338087,
+      "votes_by_party": {
+        "INC": 62962,
+        "BJP": 323894,
+        "BRS": 18641,
+        "AIMIM": 661981,
+        "OTHERS": 12846
+      },
+      "vote_share_percent": {
+        "INC": 5.828,
+        "BJP": 29.981,
+        "BRS": 1.726,
+        "AIMIM": 61.276,
+        "OTHERS": 1.189
+      },
+      "swing_vs_2019_pp": {
+        "INC": 0.139,
+        "BJP": 3.179,
+        "BRS": -5.478,
+        "AIMIM": 2.33,
+        "OTHERS": -0.17
+      },
+      "turnout_percent": 48.7,
+      "electors": 2217094,
+      "votes_polled": 1080324,
+      "turnout_2019_percent": 45.8
+    },
+    {
+      "pc_no": 10,
+      "constituency": "Chevella",
+      "winner": "KONDA VISHWESHWAR REDDY",
+      "winner_party": "BJP",
+      "winner_party_name": "Bharatiya Janata Party",
+      "winning_margin": 172897,
+      "votes_by_party": {
+        "INC": 636985,
+        "BJP": 809882,
+        "BRS": 178968,
+        "AIMIM": 0,
+        "OTHERS": 49519
+      },
+      "vote_share_percent": {
+        "INC": 38.021,
+        "BJP": 48.341,
+        "BRS": 10.682,
+        "AIMIM": 0.0,
+        "OTHERS": 2.956
+      },
+      "swing_vs_2019_pp": {
+        "INC": -1.499,
+        "BJP": 32.808,
+        "BRS": -29.939,
+        "AIMIM": 0.0,
+        "OTHERS": -1.371
+      },
+      "turnout_percent": 57.0,
+      "electors": 2938370,
+      "votes_polled": 1675354,
+      "turnout_2019_percent": 56.9
+    },
+    {
+      "pc_no": 11,
+      "constituency": "Mahbubnagar",
+      "winner": "ARUNA. D. K",
+      "winner_party": "BJP",
+      "winner_party_name": "Bharatiya Janata Party",
+      "winning_margin": 4500,
+      "votes_by_party": {
+        "INC": 506247,
+        "BJP": 510747,
+        "BRS": 154792,
+        "AIMIM": 0,
+        "OTHERS": 54292
+      },
+      "vote_share_percent": {
+        "INC": 41.29,
+        "BJP": 41.657,
+        "BRS": 12.625,
+        "AIMIM": 0.0,
+        "OTHERS": 4.428
+      },
+      "swing_vs_2019_pp": {
+        "INC": 21.625,
+        "BJP": 7.779,
+        "BRS": -29.157,
+        "AIMIM": 0.0,
+        "OTHERS": -0.247
+      },
+      "turnout_percent": 72.9,
+      "electors": 1682470,
+      "votes_polled": 1226078,
+      "turnout_2019_percent": 70.2
+    },
+    {
+      "pc_no": 12,
+      "constituency": "Nagarkurnool",
+      "winner": "DR.MALLU RAVI",
+      "winner_party": "INC",
+      "winner_party_name": "Indian National Congress",
+      "winning_margin": 94414,
+      "votes_by_party": {
+        "INC": 465072,
+        "BJP": 370658,
+        "BRS": 321343,
+        "AIMIM": 0,
+        "OTHERS": 62150
+      },
+      "vote_share_percent": {
+        "INC": 38.145,
+        "BJP": 30.401,
+        "BRS": 26.356,
+        "AIMIM": 0.0,
+        "OTHERS": 5.098
+      },
+      "swing_vs_2019_pp": {
+        "INC": 6.835,
+        "BJP": 17.367,
+        "BRS": -24.124,
+        "AIMIM": 0.0,
+        "OTHERS": -0.078
+      },
+      "turnout_percent": 70.1,
+      "electors": 1738254,
+      "votes_polled": 1219223,
+      "turnout_2019_percent": 66.8
+    },
+    {
+      "pc_no": 13,
+      "constituency": "Nalgonda",
+      "winner": "KUNDURU RAGHUVEER",
+      "winner_party": "INC",
+      "winner_party_name": "Indian National Congress",
+      "winning_margin": 559905,
+      "votes_by_party": {
+        "INC": 784337,
+        "BJP": 224432,
+        "BRS": 218417,
+        "AIMIM": 0,
+        "OTHERS": 69138
+      },
+      "vote_share_percent": {
+        "INC": 60.505,
+        "BJP": 17.313,
+        "BRS": 16.849,
+        "AIMIM": 0.0,
+        "OTHERS": 5.333
+      },
+      "swing_vs_2019_pp": {
+        "INC": 15.763,
+        "BJP": 12.83,
+        "BRS": -25.708,
+        "AIMIM": 0.0,
+        "OTHERS": -2.885
+      },
+      "turnout_percent": 75.1,
+      "electors": 1725465,
+      "votes_polled": 1296324,
+      "turnout_2019_percent": 78.7
+    },
+    {
+      "pc_no": 14,
+      "constituency": "Bhongir",
+      "winner": "CHAMALA KIRAN KUMAR REDDY",
+      "winner_party": "INC",
+      "winner_party_name": "Indian National Congress",
+      "winning_margin": 222170,
+      "votes_by_party": {
+        "INC": 629143,
+        "BJP": 406973,
+        "BRS": 256187,
+        "AIMIM": 0,
+        "OTHERS": 109093
+      },
+      "vote_share_percent": {
+        "INC": 44.894,
+        "BJP": 29.041,
+        "BRS": 18.281,
+        "AIMIM": 0.0,
+        "OTHERS": 7.785
+      },
+      "swing_vs_2019_pp": {
+        "INC": 0.957,
+        "BJP": 23.643,
+        "BRS": -25.226,
+        "AIMIM": 0.0,
+        "OTHERS": 0.627
+      },
+      "turnout_percent": 77.5,
+      "electors": 1808585,
+      "votes_polled": 1401396,
+      "turnout_2019_percent": 79.3
+    },
+    {
+      "pc_no": 15,
+      "constituency": "Warangal",
+      "winner": "KADIYAM KAVYA",
+      "winner_party": "INC",
+      "winner_party_name": "Indian National Congress",
+      "winning_margin": 220339,
+      "votes_by_party": {
+        "INC": 581294,
+        "BJP": 360955,
+        "BRS": 232033,
+        "AIMIM": 0,
+        "OTHERS": 93664
+      },
+      "vote_share_percent": {
+        "INC": 45.845,
+        "BJP": 28.468,
+        "BRS": 18.3,
+        "AIMIM": 0.0,
+        "OTHERS": 7.387
+      },
+      "swing_vs_2019_pp": {
+        "INC": 21.147,
+        "BJP": 20.577,
+        "BRS": -39.393,
+        "AIMIM": 0.0,
+        "OTHERS": -2.331
+      },
+      "turnout_percent": 69.5,
+      "electors": 1824466,
+      "votes_polled": 1267946,
+      "turnout_2019_percent": 68.5
+    },
+    {
+      "pc_no": 16,
+      "constituency": "Mahabubabad",
+      "winner": "BALRAM NAIK PORIKA",
+      "winner_party": "INC",
+      "winner_party_name": "Indian National Congress",
+      "winning_margin": 349165,
+      "votes_by_party": {
+        "INC": 612774,
+        "BJP": 110444,
+        "BRS": 263609,
+        "AIMIM": 0,
+        "OTHERS": 121959
+      },
+      "vote_share_percent": {
+        "INC": 55.265,
+        "BJP": 9.961,
+        "BRS": 23.775,
+        "AIMIM": 0.0,
+        "OTHERS": 10.999
+      },
+      "swing_vs_2019_pp": {
+        "INC": 23.192,
+        "BJP": 7.37,
+        "BRS": -23.209,
+        "AIMIM": 0.0,
+        "OTHERS": -7.352
+      },
+      "turnout_percent": 72.4,
+      "electors": 1532366,
+      "votes_polled": 1108786,
+      "turnout_2019_percent": 74.7
+    },
+    {
+      "pc_no": 17,
+      "constituency": "Khammam",
+      "winner": "RAMASAHAYAM RAGHURAM REDDY",
+      "winner_party": "INC",
+      "winner_party_name": "Indian National Congress",
+      "winning_margin": 467847,
+      "votes_by_party": {
+        "INC": 766929,
+        "BJP": 118636,
+        "BRS": 299082,
+        "AIMIM": 0,
+        "OTHERS": 66636
+      },
+      "vote_share_percent": {
+        "INC": 61.291,
+        "BJP": 9.481,
+        "BRS": 23.902,
+        "AIMIM": 0.0,
+        "OTHERS": 5.325
+      },
+      "swing_vs_2019_pp": {
+        "INC": 26.251,
+        "BJP": 7.684,
+        "BRS": -25.882,
+        "AIMIM": 0.0,
+        "OTHERS": -8.053
+      },
+      "turnout_percent": 76.7,
+      "electors": 1631039,
+      "votes_polled": 1251283,
+      "turnout_2019_percent": 80.2
+    }
+  ],
+  "sources": {
+    "form20_index": "https://ceotelangana.nic.in/HOP-2024/INDEX_2024.html",
+    "2024_candidate_results": "https://github.com/muntazir99/General_election_Analysis_2024",
+    "indiavotes_turnout": "https://github.com/ujjwaltyagi2000/manthan",
+    "2019_party_results": "https://raw.githubusercontent.com/ujjwaltyagi2000/manthan/ddbe5b56bf42e3d99936cfeee90d8473d9d95b9e/data/raw/all_turnout_2019.csv",
+    "assembly_crosswalk": "https://github.com/everypolitician/proto-commons-india",
+    "segment_geocoding": "https://www.openstreetmap.org/",
+    "indiavotes_turnout_2019": "https://raw.githubusercontent.com/ujjwaltyagi2000/manthan/ddbe5b56bf42e3d99936cfeee90d8473d9d95b9e/data/raw/turnout_data_2019.csv",
+    "indiavotes_turnout_2024": "https://raw.githubusercontent.com/ujjwaltyagi2000/manthan/ddbe5b56bf42e3d99936cfeee90d8473d9d95b9e/data/raw/turnout_data_2024.csv"
+  }
+}
