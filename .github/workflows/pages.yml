@@ -34,8 +34,8 @@ jobs:
           mkdir -p _site
           cp dashboard/index.html _site/index.html
           touch _site/.nojekyll
-          if [ -f data/form20_latest.csv ]; then
-            cp data/form20_latest.csv _site/form20_latest.csv
+          if [ -f data/telangana_assembly_2023.csv ]; then
+            cp data/telangana_assembly_2023.csv _site/telangana_assembly_2023.csv
           fi
 
       - name: Upload Pages artifact

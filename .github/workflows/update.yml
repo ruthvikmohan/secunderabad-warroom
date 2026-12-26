@@ -1,4 +1,4 @@
-name: Update ECI Data Daily
+name: Update Telangana Election Data Daily
 
 on:
   schedule:
@@ -45,11 +45,11 @@ jobs:
         run: |
           git config user.name "WarRoomBot"
           git config user.email "bot@example.com"
-          git add data/form20_latest.csv
+          git add data/telangana_assembly_2023.csv
           if git diff --cached --quiet; then
             echo "No data changes"
           else
-            git commit -m "Auto-update Form-20 data"
+            git commit -m "Auto-update Telangana 2023 election results"
             git push
           fi
 
@@ -63,8 +63,8 @@ jobs:
           mkdir -p _site
           cp dashboard/index.html _site/index.html
           touch _site/.nojekyll
-          if [ -f data/form20_latest.csv ]; then
-            cp data/form20_latest.csv _site/form20_latest.csv
+          if [ -f data/telangana_assembly_2023.csv ]; then
+            cp data/telangana_assembly_2023.csv _site/telangana_assembly_2023.csv
           fi
 
       - name: Upload Pages artifact

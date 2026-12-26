@@ -39,7 +39,7 @@
       border-radius: 8px; background: #0b1422; color: inherit; font: inherit;
     }
     .bars { display: grid; gap: 12px; }
-    .bar-row { display: grid; grid-template-columns: 74px 1fr 60px; align-items: center; gap: 12px; color: #c7d3e3; font-size: 13px; }
+    .bar-row { display: grid; grid-template-columns: minmax(110px, 240px) 1fr 78px; align-items: center; gap: 12px; color: #c7d3e3; font-size: 13px; }
     .track { height: 10px; border-radius: 20px; background: #263449; overflow: hidden; }
     .fill { height: 100%; border-radius: inherit; background: #63a6f5; }
     .bar-row:nth-child(2) .fill { background: #f2bd62; }
@@ -50,8 +50,10 @@
     th, td { padding: 11px 12px; border-bottom: 1px solid #263449; text-align: left; }
     th { position: sticky; top: 0; color: #9fb0c7; background: #111d2e; font-weight: 550; }
     td.numeric, th.numeric { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.winner td { color: #9fe0c3; }
     .empty { padding: 24px 0; color: #9fb0c7; }
-    footer { margin-top: 18px; color: #71839b; font-size: 12px; }
+    footer { margin-top: 18px; color: #9fb0c7; font-size: 12px; line-height: 1.7; }
+    footer a { color: #8dbfff; }
     @media (max-width: 760px) {
       .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .panel-head { align-items: flex-start; flex-direction: column; }
@@ -61,40 +63,58 @@
 </head>
 <body>
   <header>
-    <div class="eyebrow">Election data dashboard</div>
+    <div class="eyebrow">Telangana Assembly Election · 2023</div>
     <h1>Secunderabad War Room</h1>
   </header>
   <main>
-    <p id="status" class="status" role="status">Loading Form-20 data…</p>
+    <p id="status" class="status" role="status">Loading 2023 results…</p>
     <section class="cards" aria-label="Summary">
-      <div class="card"><span class="label">Booths</span><strong class="value" id="booths">—</strong></div>
-      <div class="card"><span class="label">Leading INC</span><strong class="value" id="inc">—</strong></div>
-      <div class="card"><span class="label">Leading BJP</span><strong class="value" id="bjp">—</strong></div>
-      <div class="card"><span class="label">Leading BRS</span><strong class="value" id="brs">—</strong></div>
+      <div class="card"><span class="label">Constituencies</span><strong class="value" id="constituencies">—</strong></div>
+      <div class="card"><span class="label">BRS seats</span><strong class="value" id="brs">—</strong></div>
+      <div class="card"><span class="label">INC seats</span><strong class="value" id="inc">—</strong></div>
+      <div class="card"><span class="label">BJP seats</span><strong class="value" id="bjp">—</strong></div>
     </section>
     <section class="panel">
-      <div class="panel-head"><h2>Party vote totals</h2></div>
+      <div class="panel-head"><h2>Votes by party</h2></div>
       <div id="bars" class="bars"></div>
     </section>
     <section class="panel">
       <div class="panel-head">
-        <h2>Booth results</h2>
-        <input id="search" type="search" placeholder="Filter booths…" aria-label="Filter booth results">
+        <h2>Candidate results by constituency</h2>
+        <input id="search" type="search" placeholder="Filter candidates or constituencies…" aria-label="Filter candidate results">
       </div>
       <div class="table-wrap">
         <table>
           <thead><tr id="head-row"></tr></thead>
           <tbody id="results"></tbody>
         </table>
-        <p id="empty" class="empty" hidden>No matching booth rows.</p>
+        <p id="empty" class="empty" hidden>No matching results.</p>
       </div>
     </section>
-    <footer>Data source: ECI Form-20 PDFs. Location and language fields may be estimated by the data pipeline.</footer>
+    <footer>
+      These are constituency-level totals for AC 70 (Secunderabad) and AC 71 (Secunderabad Cantt.),
+      not booth-level results. Source: <a href="https://results.eci.gov.in/AcResultGenDecNew2023/">ECI 2023 results</a>,
+      mirrored in the <a href="https://github.com/anandology/election-results-2023">election-results-2023 dataset</a>.
+    </footer>
   </main>
   <script>
-    const parties = ["INC", "BJP", "BRS", "OTHERS"];
-    const columns = ["booth_id", "booth_name", ...parties, "winner", "runner_up", "votes_winner", "votes_runner", "margin", "dominant_language", "lat", "lon"];
-    const numeric = new Set([...parties, "votes_winner", "votes_runner", "margin", "lat", "lon"]);
+    const columnDefinitions = [
+      ["ac_no", "AC", true],
+      ["ac_name", "Constituency", false],
+      ["candidate", "Candidate", false],
+      ["party", "Party", false],
+      ["total_votes", "Total votes", true],
+      ["percent_votes", "Vote share (%)", true],
+      ["evm_votes", "EVM votes", true],
+      ["postal_votes", "Postal votes", true],
+      ["result", "Result", false]
+    ];
+    const majorParties = {
+      "Bharat Rashtra Samithi": "brs",
+      "Indian National Congress": "inc",
+      "Bharatiya Janata Party": "bjp"
+    };
+    const numericColumns = new Set(columnDefinitions.filter(([, , isNumeric]) => isNumeric).map(([key]) => key));
 
     function parseCsv(text) {
       const rows = [];
@@ -117,51 +137,70 @@
       );
     }
 
-    function number(value) {
-      const parsed = Number(value);
-      return Number.isFinite(parsed) ? parsed : 0;
+    function isTrue(value) {
+      return String(value).toLowerCase() === "true";
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char =>
+        ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])
+      );
     }
 
     function render(rows) {
-      document.getElementById("booths").textContent = rows.length.toLocaleString();
-      for (const party of ["INC", "BJP", "BRS"]) {
-        document.getElementById(party.toLowerCase()).textContent =
-          rows.filter(row => row.winner === party).length.toLocaleString();
+      const winners = rows.filter(row => isTrue(row.is_winner));
+      const constituencyCount = new Set(rows.map(row => row.ac_no)).size;
+      document.getElementById("constituencies").textContent = constituencyCount.toLocaleString();
+      for (const [party, elementId] of Object.entries(majorParties)) {
+        document.getElementById(elementId).textContent =
+          winners.filter(row => row.party === party).length.toLocaleString();
       }
-      const totals = parties.map(party => [party, rows.reduce((sum, row) => sum + number(row[party]), 0)]);
+
+      const totalsByParty = new Map();
+      for (const row of rows) {
+        totalsByParty.set(row.party, (totalsByParty.get(row.party) || 0) + Number(row.total_votes));
+      }
+      const totals = [...totalsByParty].sort((a, b) => b[1] - a[1]);
       const max = Math.max(1, ...totals.map(([, total]) => total));
       document.getElementById("bars").innerHTML = totals.map(([party, total]) =>
-        `<div class="bar-row"><span>${party}</span><div class="track"><div class="fill" style="width:${(total / max) * 100}%"></div></div><strong>${total.toLocaleString()}</strong></div>`
+        `<div class="bar-row"><span>${escapeHtml(party)}</span><div class="track"><div class="fill" style="width:${(total / max) * 100}%"></div></div><strong>${total.toLocaleString()}</strong></div>`
       ).join("");
 
-      const available = columns.filter(column => rows.length && Object.hasOwn(rows[0], column));
-      document.getElementById("head-row").innerHTML = available.map(column =>
-        `<th class="${numeric.has(column) ? "numeric" : ""}">${column.replaceAll("_", " ")}</th>`
+      document.getElementById("head-row").innerHTML = columnDefinitions.map(([key, label, isNumeric]) =>
+        `<th class="${isNumeric ? "numeric" : ""}">${escapeHtml(label)}</th>`
       ).join("");
       const search = document.getElementById("search").value.trim().toLowerCase();
       const filtered = rows.filter(row => Object.values(row).some(value => String(value).toLowerCase().includes(search)));
-      document.getElementById("results").innerHTML = filtered.map(row =>
-        `<tr>${available.map(column => `<td class="${numeric.has(column) ? "numeric" : ""}">${String(row[column] ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))}</td>`).join("")}</tr>`
-      ).join("");
+      document.getElementById("results").innerHTML = filtered.map(row => {
+        const values = {
+          ...row,
+          result: isTrue(row.is_winner) ? "Winner" : isTrue(row.is_runner_up) ? "Runner-up" : ""
+        };
+        const winnerClass = isTrue(row.is_winner) ? "winner" : "";
+        return `<tr class="${winnerClass}">${columnDefinitions.map(([key, , isNumeric]) =>
+          `<td class="${isNumeric ? "numeric" : ""}">${escapeHtml(values[key])}</td>`
+        ).join("")}</tr>`;
+      }).join("");
       document.getElementById("empty").hidden = filtered.length !== 0;
     }
 
     document.getElementById("search").addEventListener("input", () => render(data));
     let data = [];
-    fetch("./form20_latest.csv")
+    fetch("./telangana_assembly_2023.csv")
       .then(response => {
         if (!response.ok) throw new Error(`CSV request failed (${response.status})`);
         return response.text();
       })
       .then(csv => {
         data = parseCsv(csv);
-        if (!data.length) throw new Error("The Form-20 CSV contains no booth rows");
+        if (!data.length) throw new Error("The 2023 results CSV contains no candidate records");
         render(data);
-        document.getElementById("status").textContent = `${data.length.toLocaleString()} booth rows loaded`;
+        document.getElementById("status").textContent =
+          `${data.length.toLocaleString()} candidate records across ${new Set(data.map(row => row.ac_no)).size} constituencies loaded`;
       })
       .catch(error => {
         const status = document.getElementById("status");
-        status.textContent = `Form-20 data is not available yet: ${error.message}`;
+        status.textContent = `2023 election data is not available yet: ${error.message}`;
         status.classList.add("error");
       });
   </script>
