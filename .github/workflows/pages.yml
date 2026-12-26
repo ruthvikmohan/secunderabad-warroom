@@ -30,19 +30,30 @@ jobs:
           enablement: true
 
       - name: Prepare static site
+        id: prepare
         run: |
+          if [ ! -s data/telangana_form20.json ] || [ ! -s data/telangana_summary.json ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping deployment until the statewide JSON datasets have been generated."
+            exit 0
+          fi
           mkdir -p _site
           cp dashboard/index.html _site/index.html
           touch _site/.nojekyll
+          mkdir -p _site/data
+          cp data/telangana_form20.json data/telangana_summary.json _site/data/
+          echo "ready=true" >> "$GITHUB_OUTPUT"
           if [ -f data/telangana_assembly_2023.csv ]; then
-            cp data/telangana_assembly_2023.csv _site/telangana_assembly_2023.csv
+            cp data/telangana_assembly_2023.csv _site/data/
           fi
 
       - name: Upload Pages artifact
+        if: steps.prepare.outputs.ready == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
       - name: Deploy to GitHub Pages
+        if: steps.prepare.outputs.ready == 'true'
         id: deployment
         uses: actions/deploy-pages@v4

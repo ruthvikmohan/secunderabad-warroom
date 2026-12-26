@@ -3,206 +3,340 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b2c">
-  <title>Secunderabad War Room</title>
+  <meta name="theme-color" content="#050b17">
+  <title>Telangana Election Intelligence</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
   <style>
     :root {
       color-scheme: dark;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0b1220;
-      color: #e7edf6;
-      font-synthesis: none;
-      text-rendering: optimizeLegibility;
+      background: #050b17;
+      color: #e5f3ff;
+      --panel: #0a1526;
+      --panel-border: #123957;
+      --blue: #31c7ff;
+      --muted: #8baac2;
+      --grid: #173047;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 80% 0, rgba(0, 145, 220, .12), transparent 36rem),
+        linear-gradient(180deg, #050b17, #07111f 50%, #050b17);
+      min-height: 100vh;
+    }
     header {
-      padding: 30px max(24px, calc((100vw - 1180px) / 2));
-      border-bottom: 1px solid #263449;
-      background: #101b2c;
+      border-bottom: 1px solid #0b3856;
+      background: rgba(5, 11, 23, .9);
+      box-shadow: 0 8px 40px rgba(0, 166, 255, .08);
+      padding: 26px max(22px, calc((100vw - 1380px) / 2));
     }
-    .eyebrow { color: #8da4c2; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
-    h1 { margin: 8px 0 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.04em; }
-    main { width: min(1180px, calc(100% - 40px)); margin: 30px auto 60px; }
-    .status { color: #9fb0c7; margin: 0 0 20px; min-height: 24px; }
-    .status.error { color: #ff9e9e; }
-    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
-    .card, .panel { border: 1px solid #263449; border-radius: 12px; background: #111d2e; }
-    .card { padding: 18px; }
-    .label { color: #93a6bf; font-size: 13px; }
-    .value { display: block; margin-top: 8px; font-size: 27px; font-weight: 650; letter-spacing: -.03em; }
-    .panel { padding: 20px; margin-top: 18px; }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
-    h2 { font-size: 17px; margin: 0; }
-    input {
-      width: min(300px, 100%); padding: 10px 12px; border: 1px solid #354760;
-      border-radius: 8px; background: #0b1422; color: inherit; font: inherit;
+    .topline { color: var(--blue); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
+    h1 { font-size: clamp(25px, 3vw, 36px); letter-spacing: -.04em; margin: 8px 0 4px; }
+    .subtitle { color: var(--muted); font-size: 13px; }
+    main { width: min(1380px, calc(100% - 36px)); margin: 24px auto 56px; }
+    .status { margin: 0 0 14px; min-height: 20px; color: var(--muted); font-size: 13px; }
+    .status.error { color: #ff9ba7; }
+    .grid { display: grid; gap: 16px; }
+    .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-bottom: 16px; }
+    .card, .panel {
+      background: linear-gradient(145deg, rgba(10, 21, 38, .97), rgba(7, 17, 31, .97));
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      box-shadow: 0 0 24px rgba(0, 157, 229, .035), inset 0 1px rgba(82, 200, 255, .035);
     }
-    .bars { display: grid; gap: 12px; }
-    .bar-row { display: grid; grid-template-columns: minmax(110px, 240px) 1fr 78px; align-items: center; gap: 12px; color: #c7d3e3; font-size: 13px; }
-    .track { height: 10px; border-radius: 20px; background: #263449; overflow: hidden; }
-    .fill { height: 100%; border-radius: inherit; background: #63a6f5; }
-    .bar-row:nth-child(2) .fill { background: #f2bd62; }
-    .bar-row:nth-child(3) .fill { background: #ba8cf2; }
-    .bar-row:nth-child(4) .fill { background: #59c6a5; }
-    .table-wrap { overflow: auto; max-height: 580px; }
-    table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 13px; }
-    th, td { padding: 11px 12px; border-bottom: 1px solid #263449; text-align: left; }
-    th { position: sticky; top: 0; color: #9fb0c7; background: #111d2e; font-weight: 550; }
+    .card { padding: 16px; min-height: 92px; }
+    .card-label { display: block; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    .card-value { display: block; color: #dff8ff; font-size: 25px; margin-top: 9px; font-weight: 700; text-shadow: 0 0 18px rgba(49, 199, 255, .25); }
+    .filters { grid-template-columns: 1fr 1fr minmax(210px, 1.3fr); margin-bottom: 16px; }
+    .filter { padding: 13px 15px; }
+    label { display: block; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    select, input {
+      width: 100%; min-height: 39px; padding: 9px 11px;
+      color: #e5f3ff; border: 1px solid #1d4b69; border-radius: 7px;
+      background: #07111e; font: inherit; outline: none;
+    }
+    select:focus, input:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(49, 199, 255, .13); }
+    .panel { padding: 17px; }
+    .panel h2 { font-size: 14px; letter-spacing: .02em; margin: 0; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .dashboard-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+    .chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
+    #map { width: 100%; height: 470px; border: 1px solid #123957; border-radius: 8px; background: #06101b; }
+    .map-note { color: #eabf68; font-size: 11px; line-height: 1.55; margin: 10px 0 0; }
+    .chart { height: 340px; }
+    .table-wrap { overflow: auto; max-height: 540px; }
+    table { border-collapse: collapse; width: 100%; white-space: nowrap; font-size: 12px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #142c40; text-align: left; }
+    th { position: sticky; top: 0; z-index: 1; color: #8dbbd4; background: #0a1526; font-weight: 600; }
     td.numeric, th.numeric { text-align: right; font-variant-numeric: tabular-nums; }
-    tr.winner td { color: #9fe0c3; }
-    .empty { padding: 24px 0; color: #9fb0c7; }
-    footer { margin-top: 18px; color: #9fb0c7; font-size: 12px; line-height: 1.7; }
-    footer a { color: #8dbfff; }
-    @media (max-width: 760px) {
-      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .panel-head { align-items: flex-start; flex-direction: column; }
-      input { width: 100%; }
+    tr:hover td { background: rgba(49, 199, 255, .045); }
+    .winner { color: #8df0ce; }
+    .source-note { margin-top: 16px; color: #7593ab; font-size: 11px; line-height: 1.7; }
+    .source-note a { color: #69d5ff; }
+    .no-data { color: var(--muted); padding: 26px 8px; text-align: center; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #0a1526; color: #e5f3ff; border: 1px solid #1d4b69; }
+    .leaflet-container a { color: var(--blue); }
+    .leaflet-popup-content { font-size: 12px; line-height: 1.55; }
+    .leaflet-marker-icon.marker-cluster { background: rgba(49, 199, 255, .22); }
+    .leaflet-marker-icon.marker-cluster div { background: #0b87b8; color: white; font-weight: 700; }
+    @media (max-width: 1050px) {
+      .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      main { width: calc(100% - 24px); margin-top: 16px; }
+      header { padding: 22px 16px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .filters, .chart-grid { grid-template-columns: 1fr; gap: 9px; }
+      #map { height: 380px; }
+      .chart { height: 310px; }
+      .panel { padding: 13px; }
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="eyebrow">Telangana Assembly Election · 2023</div>
-    <h1>Secunderabad War Room</h1>
+    <div class="topline">Statewide election intelligence · 2024 Lok Sabha</div>
+    <h1>Telangana Election Intelligence</h1>
+    <div class="subtitle">Booth-level Form-20 results, constituency outcomes, turnout and party swing</div>
   </header>
   <main>
-    <p id="status" class="status" role="status">Loading 2023 results…</p>
-    <section class="cards" aria-label="Summary">
-      <div class="card"><span class="label">Constituencies</span><strong class="value" id="constituencies">—</strong></div>
-      <div class="card"><span class="label">BRS seats</span><strong class="value" id="brs">—</strong></div>
-      <div class="card"><span class="label">INC seats</span><strong class="value" id="inc">—</strong></div>
-      <div class="card"><span class="label">BJP seats</span><strong class="value" id="bjp">—</strong></div>
+    <p id="status" class="status" role="status">Loading statewide election datasets…</p>
+    <section class="grid cards" aria-label="Statewide summary">
+      <div class="card"><span class="card-label">Parliamentary seats</span><strong class="card-value" id="seat-count">—</strong></div>
+      <div class="card"><span class="card-label">INC seats</span><strong class="card-value" id="seats-inc">—</strong></div>
+      <div class="card"><span class="card-label">BJP seats</span><strong class="card-value" id="seats-bjp">—</strong></div>
+      <div class="card"><span class="card-label">BRS seats</span><strong class="card-value" id="seats-brs">—</strong></div>
+      <div class="card"><span class="card-label">AIMIM seats</span><strong class="card-value" id="seats-aimim">—</strong></div>
+      <div class="card"><span class="card-label">Booths loaded</span><strong class="card-value" id="booth-count">—</strong></div>
     </section>
-    <section class="panel">
-      <div class="panel-head"><h2>Votes by party</h2></div>
-      <div id="bars" class="bars"></div>
-    </section>
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Candidate results by constituency</h2>
-        <input id="search" type="search" placeholder="Filter candidates or constituencies…" aria-label="Filter candidate results">
+    <section class="grid filters panel" aria-label="Dashboard filters">
+      <div class="filter">
+        <label for="constituency">Parliamentary constituency</label>
+        <select id="constituency"><option value="">All Telangana</option></select>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr id="head-row"></tr></thead>
-          <tbody id="results"></tbody>
-        </table>
-        <p id="empty" class="empty" hidden>No matching results.</p>
+      <div class="filter">
+        <label for="segment">Assembly segment</label>
+        <select id="segment"><option value="">All segments</option></select>
+      </div>
+      <div class="filter">
+        <label for="booth-search">Booth search</label>
+        <input id="booth-search" type="search" placeholder="Search booth ID or polling station name">
       </div>
     </section>
-    <footer>
-      These are constituency-level totals for AC 70 (Secunderabad) and AC 71 (Secunderabad Cantt.),
-      not booth-level results. Source: <a href="https://results.eci.gov.in/AcResultGenDecNew2023/">ECI 2023 results</a>,
-      mirrored in the <a href="https://github.com/anandology/election-results-2023">election-results-2023 dataset</a>.
+    <section class="grid dashboard-grid">
+      <article class="panel">
+        <div class="panel-head"><h2>Booth margin map</h2></div>
+        <div id="map" role="img" aria-label="Map of Telangana polling booths colored by winning margin"></div>
+        <p class="map-note" id="map-note">Markers use approximate assembly-segment representative points; Form-20 PDFs do not include booth coordinates. Booths in a segment share the same map point. Open a marker for booth-level votes and margin.</p>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2>Booth results</h2><span id="row-count" class="subtitle"></span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>PC</th><th>Assembly segment</th><th>Booth</th><th>Polling station</th>
+              <th class="numeric">INC</th><th class="numeric">BJP</th><th class="numeric">BRS</th>
+              <th class="numeric">AIMIM</th><th class="numeric">Others</th>
+              <th>Winner</th><th class="numeric">Margin</th>
+            </tr></thead>
+            <tbody id="booth-results"></tbody>
+          </table>
+          <div class="no-data" id="table-empty" hidden>No booths match the selected filters.</div>
+        </div>
+      </article>
+    </section>
+    <section class="grid chart-grid">
+      <article class="panel"><div class="panel-head"><h2>Constituency vote share</h2></div><div id="share-chart" class="chart"></div></article>
+      <article class="panel"><div class="panel-head"><h2>Booth margin distribution</h2></div><div id="margin-chart" class="chart"></div></article>
+      <article class="panel"><div class="panel-head"><h2>Party swing vs 2019</h2></div><div id="swing-chart" class="chart"></div></article>
+      <article class="panel"><div class="panel-head"><h2>Turnout by constituency</h2></div><div id="turnout-chart" class="chart"></div></article>
+    </section>
+    <footer class="source-note">
+      Booth vote data: <a href="https://ceotelangana.nic.in/HOP-2024/INDEX_2024.html">CEO Telangana Form-20 index</a>.
+      Constituency candidate totals are ECI result records; turnout and historical 2019 comparisons are attributed in the generated summary JSON.
+      Map tiles © OpenStreetMap contributors. Map points are approximate assembly-segment locations, not polling-station coordinates.
     </footer>
   </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <script>
-    const columnDefinitions = [
-      ["ac_no", "AC", true],
-      ["ac_name", "Constituency", false],
-      ["candidate", "Candidate", false],
-      ["party", "Party", false],
-      ["total_votes", "Total votes", true],
-      ["percent_votes", "Vote share (%)", true],
-      ["evm_votes", "EVM votes", true],
-      ["postal_votes", "Postal votes", true],
-      ["result", "Result", false]
-    ];
-    const majorParties = {
-      "Bharat Rashtra Samithi": "brs",
-      "Indian National Congress": "inc",
-      "Bharatiya Janata Party": "bjp"
+    const parties = ["INC", "BJP", "BRS", "AIMIM", "OTHERS"];
+    const partyColors = {INC: "#48e0a4", BJP: "#ffb14e", BRS: "#bd8cff", AIMIM: "#ff668b", OTHERS: "#44c6f2"};
+    const plotLayout = {
+      paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+      font: {color: "#a9c6dc", family: "Inter, sans-serif", size: 11},
+      margin: {l: 52, r: 18, t: 12, b: 58},
+      xaxis: {gridcolor: "#173047", zerolinecolor: "#173047"},
+      yaxis: {gridcolor: "#173047", zerolinecolor: "#173047"},
+      legend: {orientation: "h", y: -0.25}
     };
-    const numericColumns = new Set(columnDefinitions.filter(([, , isNumeric]) => isNumeric).map(([key]) => key));
-
-    function parseCsv(text) {
-      const rows = [];
-      let row = [], field = "", quoted = false;
-      for (let i = 0; i < text.length; i++) {
-        const char = text[i];
-        if (quoted) {
-          if (char === '"' && text[i + 1] === '"') { field += '"'; i++; }
-          else if (char === '"') quoted = false;
-          else field += char;
-        } else if (char === '"') quoted = true;
-        else if (char === ",") { row.push(field); field = ""; }
-        else if (char === "\n") { row.push(field.replace(/\r$/, "")); rows.push(row); row = []; field = ""; }
-        else field += char;
-      }
-      if (field.length || row.length) { row.push(field.replace(/\r$/, "")); rows.push(row); }
-      const headers = rows.shift() || [];
-      return rows.filter(values => values.some(value => value !== "")).map(values =>
-        Object.fromEntries(headers.map((key, index) => [key, values[index] ?? ""]))
-      );
-    }
-
-    function isTrue(value) {
-      return String(value).toLowerCase() === "true";
-    }
+    let summary, boothRows = [], map, markerLayer;
 
     function escapeHtml(value) {
       return String(value ?? "").replace(/[&<>"']/g, char =>
         ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])
       );
     }
-
-    function render(rows) {
-      const winners = rows.filter(row => isTrue(row.is_winner));
-      const constituencyCount = new Set(rows.map(row => row.ac_no)).size;
-      document.getElementById("constituencies").textContent = constituencyCount.toLocaleString();
-      for (const [party, elementId] of Object.entries(majorParties)) {
-        document.getElementById(elementId).textContent =
-          winners.filter(row => row.party === party).length.toLocaleString();
-      }
-
-      const totalsByParty = new Map();
-      for (const row of rows) {
-        totalsByParty.set(row.party, (totalsByParty.get(row.party) || 0) + Number(row.total_votes));
-      }
-      const totals = [...totalsByParty].sort((a, b) => b[1] - a[1]);
-      const max = Math.max(1, ...totals.map(([, total]) => total));
-      document.getElementById("bars").innerHTML = totals.map(([party, total]) =>
-        `<div class="bar-row"><span>${escapeHtml(party)}</span><div class="track"><div class="fill" style="width:${(total / max) * 100}%"></div></div><strong>${total.toLocaleString()}</strong></div>`
-      ).join("");
-
-      document.getElementById("head-row").innerHTML = columnDefinitions.map(([key, label, isNumeric]) =>
-        `<th class="${isNumeric ? "numeric" : ""}">${escapeHtml(label)}</th>`
-      ).join("");
-      const search = document.getElementById("search").value.trim().toLowerCase();
-      const filtered = rows.filter(row => Object.values(row).some(value => String(value).toLowerCase().includes(search)));
-      document.getElementById("results").innerHTML = filtered.map(row => {
-        const values = {
-          ...row,
-          result: isTrue(row.is_winner) ? "Winner" : isTrue(row.is_runner_up) ? "Runner-up" : ""
-        };
-        const winnerClass = isTrue(row.is_winner) ? "winner" : "";
-        return `<tr class="${winnerClass}">${columnDefinitions.map(([key, , isNumeric]) =>
-          `<td class="${isNumeric ? "numeric" : ""}">${escapeHtml(values[key])}</td>`
-        ).join("")}</tr>`;
-      }).join("");
-      document.getElementById("empty").hidden = filtered.length !== 0;
+    function formatNumber(value) {
+      return Number(value || 0).toLocaleString();
     }
+    function marginColor(margin) {
+      if (margin >= 1000) return "#21d7a7";
+      if (margin >= 300) return "#47cfff";
+      if (margin >= 100) return "#e9cf55";
+      return "#ff6f8b";
+    }
+    function selectedRows() {
+      const pc = document.getElementById("constituency").value;
+      const segment = document.getElementById("segment").value;
+      const query = document.getElementById("booth-search").value.trim().toLowerCase();
+      return boothRows.filter(row =>
+        (!pc || row.constituency === pc) &&
+        (!segment || row.assembly_segment === segment) &&
+        (!query || `${row.booth_id} ${row.booth_name}`.toLowerCase().includes(query))
+      );
+    }
+    function initMap() {
+      map = L.map("map", {preferCanvas: true}).setView([17.9, 79.1], 7);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18, attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(map);
+      markerLayer = L.markerClusterGroup({showCoverageOnHover: false, spiderfyOnMaxZoom: true});
+      map.addLayer(markerLayer);
+    }
+    function renderSummary() {
+      const seats = summary.seats_won || {};
+      document.getElementById("seat-count").textContent = summary.constituency_count ?? 17;
+      for (const party of ["INC", "BJP", "BRS", "AIMIM"]) {
+        document.getElementById(`seats-${party.toLowerCase()}`).textContent = seats[party] ?? 0;
+      }
+      document.getElementById("booth-count").textContent = formatNumber(boothRows.length);
+      const constituencies = summary.constituencies || [];
+      const selected = document.getElementById("constituency").value;
+      const rows = selected ? constituencies.filter(row => row.constituency === selected) : constituencies;
 
-    document.getElementById("search").addEventListener("input", () => render(data));
-    let data = [];
-    fetch("./telangana_assembly_2023.csv")
-      .then(response => {
-        if (!response.ok) throw new Error(`CSV request failed (${response.status})`);
-        return response.text();
-      })
-      .then(csv => {
-        data = parseCsv(csv);
-        if (!data.length) throw new Error("The 2023 results CSV contains no candidate records");
-        render(data);
-        document.getElementById("status").textContent =
-          `${data.length.toLocaleString()} candidate records across ${new Set(data.map(row => row.ac_no)).size} constituencies loaded`;
-      })
-      .catch(error => {
-        const status = document.getElementById("status");
-        status.textContent = `2023 election data is not available yet: ${error.message}`;
-        status.classList.add("error");
+      Plotly.newPlot("share-chart", parties.map(party => ({
+        type: "bar", name: party, marker: {color: partyColors[party]},
+        x: rows.map(row => row.constituency),
+        y: rows.map(row => row.vote_share_percent?.[party] ?? 0),
+        hovertemplate: "%{x}<br>" + party + ": %{y:.2f}%<extra></extra>"
+      })), {...plotLayout, barmode: "stack", yaxis: {...plotLayout.yaxis, title: "Vote share (%)", ticksuffix: "%"}, xaxis: {...plotLayout.xaxis, tickangle: -35}}, {responsive: true, displayModeBar: false});
+
+      const swings = parties.map(party => ({
+        type: "bar", name: party, marker: {color: partyColors[party]},
+        x: rows.map(row => row.constituency),
+        y: rows.map(row => row.swing_vs_2019_pp?.[party] ?? 0),
+        hovertemplate: "%{x}<br>" + party + " swing: %{y:+.2f} pp<extra></extra>"
+      }));
+      Plotly.newPlot("swing-chart", swings, {...plotLayout, barmode: "group", yaxis: {...plotLayout.yaxis, title: "Percentage-point change"}, xaxis: {...plotLayout.xaxis, tickangle: -35}}, {responsive: true, displayModeBar: false});
+
+      Plotly.newPlot("turnout-chart", [{
+        type: "bar", marker: {color: "#31c7ff"},
+        x: rows.map(row => row.constituency),
+        y: rows.map(row => row.turnout_percent),
+        customdata: rows.map(row => row.votes_polled),
+        hovertemplate: "%{x}<br>Turnout: %{y:.1f}%<br>Votes polled: %{customdata:,}<extra></extra>"
+      }], {...plotLayout, yaxis: {...plotLayout.yaxis, title: "Turnout (%)", ticksuffix: "%"}, xaxis: {...plotLayout.xaxis, tickangle: -35}}, {responsive: true, displayModeBar: false});
+    }
+    function renderMarginChart(rows) {
+      Plotly.newPlot("margin-chart", [{
+        type: "histogram", x: rows.map(row => Number(row.margin) || 0),
+        marker: {color: "#31c7ff"}, nbinsx: 28,
+        hovertemplate: "Margin: %{x}<br>Booths: %{y}<extra></extra>"
+      }], {...plotLayout, xaxis: {...plotLayout.xaxis, title: "Winning margin (votes)"}, yaxis: {...plotLayout.yaxis, title: "Booths"}}, {responsive: true, displayModeBar: false});
+    }
+    function renderTable(rows) {
+      const displayed = rows.slice(0, 1500);
+      document.getElementById("row-count").textContent =
+        `${formatNumber(rows.length)} booths${rows.length > displayed.length ? " · first 1,500 shown" : ""}`;
+      document.getElementById("table-empty").hidden = rows.length !== 0;
+      document.getElementById("booth-results").innerHTML = displayed.map(row => `
+        <tr>
+          <td>${escapeHtml(row.constituency)}</td>
+          <td>${escapeHtml(row.assembly_segment)}</td>
+          <td class="numeric">${escapeHtml(row.booth_id)}</td>
+          <td>${escapeHtml(row.booth_name)}</td>
+          ${parties.map(party => `<td class="numeric">${formatNumber(row[party])}</td>`).join("")}
+          <td class="winner">${escapeHtml(row.winner)}</td>
+          <td class="numeric">${formatNumber(row.margin)}</td>
+        </tr>`).join("");
+    }
+    function renderMap(rows) {
+      markerLayer.clearLayers();
+      const coords = rows.filter(row => Number.isFinite(Number(row.lat)) && Number.isFinite(Number(row.lon)));
+      document.getElementById("map-note").textContent =
+        `${formatNumber(coords.length)} filtered booth records are placed at approximate assembly-segment representative points, not actual polling-station coordinates. Booths within a segment share a map point.`;
+      for (const row of coords) {
+        const marker = L.circleMarker([Number(row.lat), Number(row.lon)], {
+          radius: 5, color: marginColor(Number(row.margin) || 0), fillColor: marginColor(Number(row.margin) || 0),
+          fillOpacity: .78, weight: 1
+        });
+        marker.bindTooltip(
+          `<strong>${escapeHtml(row.constituency)} · ${escapeHtml(row.assembly_segment)}</strong><br>` +
+          `Booth ${escapeHtml(row.booth_id)}: ${escapeHtml(row.booth_name)}<br>` +
+          `Winner: ${escapeHtml(row.winner)} · margin ${formatNumber(row.margin)}<br>` +
+          `INC ${formatNumber(row.INC)} · BJP ${formatNumber(row.BJP)} · BRS ${formatNumber(row.BRS)} · AIMIM ${formatNumber(row.AIMIM)} · Others ${formatNumber(row.OTHERS)}<br>` +
+          `<em>Approximate segment point</em>`,
+          {sticky: true}
+        );
+        markerLayer.addLayer(marker);
+      }
+    }
+    function render() {
+      if (!summary) return;
+      const rows = selectedRows();
+      renderSummary();
+      renderTable(rows);
+      renderMap(rows);
+      renderMarginChart(rows);
+    }
+    function populateFilters() {
+      const pcs = [...new Set(boothRows.map(row => row.constituency).filter(Boolean))].sort();
+      const pcSelect = document.getElementById("constituency");
+      pcSelect.innerHTML = `<option value="">All Telangana</option>` + pcs.map(pc =>
+        `<option value="${escapeHtml(pc)}">${escapeHtml(pc)}</option>`
+      ).join("");
+      document.getElementById("segment").innerHTML = `<option value="">All segments</option>`;
+      pcSelect.addEventListener("change", () => {
+        const pc = pcSelect.value;
+        const segments = [...new Set(boothRows.filter(row => !pc || row.constituency === pc).map(row => row.assembly_segment).filter(Boolean))].sort();
+        document.getElementById("segment").innerHTML = `<option value="">All segments</option>` + segments.map(segment =>
+          `<option value="${escapeHtml(segment)}">${escapeHtml(segment)}</option>`
+        ).join("");
+        render();
       });
+      document.getElementById("segment").addEventListener("change", render);
+      document.getElementById("booth-search").addEventListener("input", render);
+    }
+    async function loadData() {
+      const [boothsResponse, summaryResponse] = await Promise.all([
+        fetch("./data/telangana_form20.json"),
+        fetch("./data/telangana_summary.json")
+      ]);
+      if (!boothsResponse.ok || !summaryResponse.ok) {
+        throw new Error(`JSON request failed (${boothsResponse.status}/${summaryResponse.status})`);
+      }
+      const [boothDocument, summaryDocument] = await Promise.all([boothsResponse.json(), summaryResponse.json()]);
+      summary = summaryDocument;
+      boothRows = boothDocument.booths || [];
+      if (!boothRows.length || !summary.constituencies?.length) throw new Error("The statewide JSON datasets are empty");
+      populateFilters();
+      initMap();
+      render();
+      document.getElementById("status").textContent =
+        `${formatNumber(boothRows.length)} Form-20 booth records and ${summary.constituencies.length} constituency summaries loaded`;
+    }
+    loadData().catch(error => {
+      const status = document.getElementById("status");
+      status.textContent = `Election datasets could not be loaded: ${error.message}`;
+      status.classList.add("error");
+    });
   </script>
 </body>
 </html>

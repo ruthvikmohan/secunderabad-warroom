@@ -1,4 +1,4 @@
-name: Update Telangana Election Data Daily
+name: Update Telangana Election Intelligence Daily
 
 on:
   schedule:
@@ -31,7 +31,7 @@ jobs:
           python-version: "3.10"
 
       - name: Install system dependencies
-        run: sudo apt-get update && sudo apt-get install -y ghostscript
+        run: sudo apt-get update && sudo apt-get install -y ghostscript ocrmypdf
 
       - name: Install Python dependencies
         run: |
@@ -45,11 +45,11 @@ jobs:
         run: |
           git config user.name "WarRoomBot"
           git config user.email "bot@example.com"
-          git add data/telangana_assembly_2023.csv
+          git add data/telangana_form20.json data/telangana_summary.json data/form20_source_manifest.json data/segment_centroids.json
           if git diff --cached --quiet; then
             echo "No data changes"
           else
-            git commit -m "Auto-update Telangana 2023 election results"
+            git commit -m "Auto-update Telangana election intelligence data"
             git push
           fi
 
@@ -63,8 +63,10 @@ jobs:
           mkdir -p _site
           cp dashboard/index.html _site/index.html
           touch _site/.nojekyll
+          mkdir -p _site/data
+          cp data/telangana_form20.json data/telangana_summary.json _site/data/
           if [ -f data/telangana_assembly_2023.csv ]; then
-            cp data/telangana_assembly_2023.csv _site/telangana_assembly_2023.csv
+            cp data/telangana_assembly_2023.csv _site/data/
           fi
 
       - name: Upload Pages artifact
