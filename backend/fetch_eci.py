@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
 """Fetch Election Commission of India Form-20 PDF files.
 
-The ECI website exposes Form-20 links through result pages and PDFs.  This script
-keeps fetching configurable so it can be used for a constituency, election, or
-for every PDF link found on a supplied ECI page.
-
-Examples:
-  python backend/fetch_eci.py --url https://results.eci.gov.in/
-  python backend/fetch_eci.py --url https://example.eci.gov.in/form20 --year 2023
+The ECI website exposes Form-20 links through result pages and PDFs. This script
+can fetch a direct PDF URL or discover PDF links on an ECI results page.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 import time
@@ -33,8 +29,6 @@ LINK_PATTERN = re.compile(r"(?i)(form[-_ ]*20|form20)")
 
 
 class LinkParser(HTMLParser):
-    """Collect links and link text from an HTML page."""
-
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.links: list[tuple[str, str]] = []
@@ -59,7 +53,6 @@ class LinkParser(HTMLParser):
 
 
 def fetch_bytes(url: str, timeout: int = 45, retries: int = 3) -> bytes:
-    """Download a URL with a browser-like user agent and retries."""
     last_error: Exception | None = None
     for attempt in range(retries):
         try:
@@ -74,7 +67,6 @@ def fetch_bytes(url: str, timeout: int = 45, retries: int = 3) -> bytes:
 
 
 def discover_pdf_urls(page_url: str, timeout: int = 45) -> list[str]:
-    """Find PDF links on an ECI results page, preferring Form-20 links."""
     html = fetch_bytes(page_url, timeout=timeout).decode("utf-8", errors="replace")
     parser = LinkParser()
     parser.feed(html)
@@ -86,12 +78,10 @@ def discover_pdf_urls(page_url: str, timeout: int = 45) -> list[str]:
         if ".pdf" in path or LINK_PATTERN.search(href) or LINK_PATTERN.search(text):
             candidates.append(absolute)
 
-    # De-duplicate while preserving page order.
     return list(dict.fromkeys(candidates))
 
 
 def safe_filename(url: str, index: int) -> str:
-    """Build a deterministic, filesystem-safe PDF filename."""
     name = Path(urlparse(url).path).name
     name = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip(".-")
     if not name:
@@ -107,7 +97,6 @@ def download_pdfs(
     timeout: int = 45,
     retries: int = 3,
 ) -> list[Path]:
-    """Download PDF URLs, validate their PDF signature, and return saved paths."""
     output_dir.mkdir(parents=True, exist_ok=True)
     saved: list[Path] = []
 
@@ -127,6 +116,26 @@ def download_pdfs(
     return saved
 
 
+def fetch_form20_pdfs(output_dir: Path | None = None) -> list[Path]:
+    """Fetch PDFs configured by ECI_FORM20_URL for the pipeline."""
+    page_url = os.environ.get("ECI_FORM20_URL", "").strip()
+    if not page_url:
+        raise RuntimeError(
+            "Set the ECI_FORM20_URL repository variable to an ECI Form-20 "
+            "page or direct PDF URL"
+        )
+
+    destination = output_dir or (Path(__file__).resolve().parents[1] / "data" / "form20")
+    if urlparse(page_url).path.lower().endswith(".pdf"):
+        urls = [page_url]
+    else:
+        urls = discover_pdf_urls(page_url)
+
+    if not urls:
+        raise RuntimeError("No Form-20 PDF links found")
+    return download_pdfs(urls, destination)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Auto-fetch ECI Form-20 PDF files")
     parser.add_argument("--url", required=True, help="ECI results page or direct PDF URL")
@@ -138,7 +147,6 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-
     page_url = args.url.strip()
     try:
         if urlparse(page_url).path.lower().endswith(".pdf"):
