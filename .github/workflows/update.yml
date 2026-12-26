@@ -45,7 +45,12 @@ jobs:
         run: |
           git config user.name "WarRoomBot"
           git config user.email "bot@example.com"
-          git add data/telangana_form20.json data/telangana_summary.json data/form20_source_manifest.json data/segment_centroids.json
+          git add data/telangana_form20.json data/telangana_summary.json
+          for optional_file in data/form20_source_manifest.json data/segment_centroids.json; do
+            if [ -f "$optional_file" ]; then
+              git add "$optional_file"
+            fi
+          done
           if git diff --cached --quiet; then
             echo "No data changes"
           else
